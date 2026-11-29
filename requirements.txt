@@ -21,3 +21,4 @@ markdown-it-py>=3.0
 weasyprint>=62
 grpcio>=1.60
 grpcio-tools>=1.60
+sentry-sdk>=2.0

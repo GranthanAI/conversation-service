@@ -8,6 +8,7 @@ import logging
 import sys
 import structlog
 from app.core.config import settings
+from app.telemetry.sentry import structlog_sentry_processor
 
 
 def _inject_correlation_id(logger, method_name, event_dict):
@@ -36,6 +37,7 @@ def setup_logging():
         structlog.stdlib.add_logger_name,
         structlog.processors.TimeStamper(fmt="iso"),
         _inject_correlation_id,
+        structlog_sentry_processor,
         structlog.processors.StackInfoRenderer(),
         structlog.processors.format_exc_info,
     ]

@@ -20,6 +20,7 @@ from app.db.errors import register_postgres_handlers
 from app.core.config import settings
 import asyncio
 from app.core.logging import logger
+from app.telemetry.sentry import init_sentry_from_env
 from app.db.cassandra import cassandra_manager
 from app.db.postgres import check_database, dispose_engine, pool_stats
 from app.db.redis import redis_manager
@@ -37,6 +38,9 @@ from app.middleware.correlation import CorrelationIDMiddleware
 from app.artifacts.runtime import build_export_service, get_artifact_service, get_object_store
 from app.artifacts.service import ArtifactWorker
 from app.exports.service import ExportWorker
+
+# Errors in the API and in every worker task started below (they run in this process) go to Sentry.
+init_sentry_from_env(settings.ENVIRONMENT)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

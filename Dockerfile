@@ -29,7 +29,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 COPY --from=builder /opt/venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
-ENV PYTHONUNBUFFERED=1
+ARG GIT_SHA=""
+ENV PYTHONUNBUFFERED=1 \
+    SENTRY_RELEASE=${GIT_SHA}
 
 # Copy project source files
 COPY app/ ./app/
