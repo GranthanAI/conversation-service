@@ -48,7 +48,7 @@ proto:
 	@uv run python scripts/gen_billing_proto.py
 
 schema:
-	@uv run python scripts/apply_schema.py
+	@PYTHONPATH=. uv run python scripts/apply_schema.py
 
 dev:
 	uv run uvicorn app.main:app --host 0.0.0.0 --port 8002 --reload --proxy-headers --forwarded-allow-ips "$${FORWARDED_ALLOW_IPS:-127.0.0.1}"

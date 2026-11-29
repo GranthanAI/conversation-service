@@ -21,7 +21,8 @@ VIDEO = {"file_id": "22222222-2222-2222-2222-222222222222", "source_name": "Talk
 OLD_TABLE = """
 CREATE TABLE messages_by_conversation (
     conversation_id uuid, message_id uuid, sender text, content text, created_at timestamp, status text,
-    file_ids list<uuid>, PRIMARY KEY (conversation_id, message_id)
+    file_ids list<uuid>, model text, model_group text, suggestions text, think boolean,
+    PRIMARY KEY (conversation_id, message_id)
 ) WITH CLUSTERING ORDER BY (message_id DESC)
 """
 
