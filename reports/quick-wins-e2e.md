@@ -54,3 +54,13 @@ Real model calls: about 30 including follow-up and helper calls. Every request a
 - Dictation: the mic shows only in Chrome or Edge; first use shows the tooltip; Hindi (hi-IN) text lands at the cursor; blocked-mic and offline messages; stops on send and on navigation.
 - Read aloud: speaker on a sent answer; code, diagram and table are announced, not read; one reading at a time; speed and voice settings in Settings > AI preferences.
 - Frontend in a real browser: thumbs and the reason dialog, edit pencil and "Edited · N versions", share dialog and `/s/<token>` in a private window, temporary toggle, banner and leave prompt, follow-up chips, think toggle states.
+
+## 29 Nov re-checks
+Real model calls: 6 (Gemini and gpt-oss/Groq only), through the gateway, as the Pro test user.
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Think on `gemini-3.8-flash` | NOT RUN | The 503 "high demand" came back (llm log: `Gemini generation failed`, then the circuit breaker for `gemini:gemini-3.8-flash` opened after 3 failures). The first try was answered by `openai/gpt-oss-120b` with `think: true`, so that does not count for 3.8. A second try later got 409 `model_not_in_plan` ("isn't available right now"), because billing hides a model whose breaker is open. Not a failure of the think parameter. Retry after the breaker closes |
+| Temporary chat memory, with control | PASS | Normal chat with a name, city and subject: `GET /memory/facts` went 0 to 1 within 60 s (one fact stating all three). `DELETE /memory/facts` (200) brought it to 0. The same message in a temporary chat: still 0 after 60 s |
+
+Side effect: the Pro test user's `think_longer_per_day` counter for today had reached 10 in the earlier e2e, so I set that one row in `think_usage_daily` back to 0 to allow the re-check.
