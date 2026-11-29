@@ -1,0 +1,20 @@
+name: ci
+on: [push, pull_request]
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - run: uv python install 3.12
+      - run: uv sync
+      # No ruff/mypy is configured in this repo, so lint is a bytecode compile of the whole tree.
+      - name: Lint (compileall)
+        run: uv run python -m compileall -q app scripts tests
+      # tests/api needs the dev Cassandra and Redis; tests/postgres starts Testcontainers; neither runs in CI.
+      - name: Unit tests
+        run: uv run pytest tests/unit tests/test_production_config_guard.py -q
+      - run: docker build -t conversation-service .
