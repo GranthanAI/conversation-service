@@ -25,7 +25,8 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libev4 \
     libpango-1.0-0 libpangoft2-1.0-0 fonts-dejavu-core \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --uid 10001 --create-home app
 
 COPY --from=builder /opt/venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH"
@@ -38,6 +39,9 @@ COPY app/ ./app/
 # First-time setup runs from this image too (README "First-time setup in a container")
 COPY alembic.ini ./
 COPY scripts/__init__.py scripts/apply_schema.py ./scripts/
+
+# Not root. The app writes only under /tmp (renders, exports); the home directory holds the font cache.
+USER app
 
 EXPOSE 8000
 
