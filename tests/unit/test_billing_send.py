@@ -616,8 +616,9 @@ async def test_event_block_matches_llm_service_grant_model(monkeypatch, mode, re
     h = Harness(mode, client, monkeypatch=monkeypatch)
     await h.send()
     block = h.payloads[0]["billing"]
-    # additive field `allowed_models` is omitted when billing is off or the plan's models are unknown
-    assert set(block) | {"allowed_models"} >= set(mod.BillingGrant.model_fields) >= set(block)   # field for field
+    # optional in llm-service: `allowed_models` is omitted when unknown, and no producer sends `allowed_groups` yet
+    optional = {"allowed_models", "allowed_groups"}
+    assert set(block) | optional >= set(mod.BillingGrant.model_fields) >= set(block)   # field for field
     parsed = mod.BillingGrant.model_validate(block)                   # and every value is valid for it
     assert parsed.enforcement == block["enforcement"]
 
