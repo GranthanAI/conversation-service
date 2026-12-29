@@ -35,6 +35,9 @@ ENV PYTHONUNBUFFERED=1 \
 
 # Copy project source files
 COPY app/ ./app/
+# First-time setup runs from this image too (README "First-time setup in a container")
+COPY alembic.ini ./
+COPY scripts/__init__.py scripts/apply_schema.py ./scripts/
 
 EXPOSE 8000
 

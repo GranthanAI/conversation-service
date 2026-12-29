@@ -100,6 +100,31 @@ The server will start listening at `http://localhost:8000`. You can inspect endp
 
 ---
 
+## First-time setup in a container
+
+Run once on a new server, before starting the service. `prod.env` holds the service's environment variables (the same
+ones the service itself runs with); add `--network <name>` if Cassandra and PostgreSQL are only reachable there.
+
+```bash
+docker build -t conversation-service .
+
+# 1. Cassandra keyspace and tables (uses CASSANDRA_*; safe to re-run)
+docker run --rm --env-file prod.env conversation-service python -m scripts.apply_schema --driver
+
+# 2. PostgreSQL: create the database once (on the PostgreSQL server)
+createdb conversation_service_db
+
+# 3. PostgreSQL tables. The runtime role is DML only, so give the migration a role that may create tables
+docker run --rm --env-file prod.env \
+    -e DATABASE_URL=postgresql+asyncpg://<ddl-user>:<password>@<host>:5432/conversation_service_db \
+    conversation-service alembic upgrade head
+```
+
+Grant the runtime role access to the new tables if it is a different role from the migration role. Run 1 and 3 again
+before deploying a new version.
+
+---
+
 ## Health Check Probes
 
 *   **Liveness Check (`GET /live`)**:
