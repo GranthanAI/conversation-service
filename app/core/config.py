@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     # RF >= 3. RF unset = 3 in production, 1 elsewhere. Existing keyspaces are NOT altered; see docs/cassandra_replication.md.
     CASSANDRA_REPLICATION_STRATEGY: str = "NetworkTopologyStrategy"
     CASSANDRA_REPLICATION_FACTOR: Optional[int] = None
+    # One-server launch: with ENVIRONMENT=production, true accepts an explicit CASSANDRA_REPLICATION_FACTOR=1.
+    CASSANDRA_ALLOW_SINGLE_NODE: bool = False
     CASSANDRA_CONSISTENCY_READ: str = "LOCAL_QUORUM"
     CASSANDRA_CONSISTENCY_WRITE: str = "LOCAL_QUORUM"
     CASSANDRA_SERIAL_CONSISTENCY: str = "LOCAL_SERIAL"  # for lightweight transactions (IF ...)
@@ -236,6 +238,7 @@ class Settings(BaseSettings):
             self.ENVIRONMENT, self.CASSANDRA_REPLICATION_STRATEGY, self.CASSANDRA_REPLICATION_FACTOR,
             self.CASSANDRA_KEYSPACE, self.CASSANDRA_LOCAL_DC, self.CASSANDRA_CONSISTENCY_READ,
             self.CASSANDRA_CONSISTENCY_WRITE, self.CASSANDRA_SERIAL_CONSISTENCY,
+            self.CASSANDRA_ALLOW_SINGLE_NODE,
         )
         if problems:
             raise ValueError("Invalid Cassandra configuration: " + "; ".join(problems))

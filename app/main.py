@@ -18,6 +18,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Response, status
 from app.db.errors import register_postgres_handlers
 from app.core.config import settings
+from app.db.keyspace import single_node_warning
 import asyncio
 from app.core.logging import logger
 from app.telemetry.sentry import init_sentry_from_env
@@ -49,6 +50,11 @@ async def lifespan(app: FastAPI):
     """
     # 1. Startup phase
     logger.info("Starting up FastAPI application lifespan context...")
+    warning = single_node_warning(
+        settings.ENVIRONMENT, settings.CASSANDRA_REPLICATION_FACTOR, settings.CASSANDRA_ALLOW_SINGLE_NODE
+    )
+    if warning:
+        logger.warning(warning)
     cassandra_manager.initialize()
     redis_manager.initialize()
     await kafka_manager.initialize()
